@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Placar de Campeoes</title>
+  <style>
+    :root {
+      --gold:   #FFD700;
+      --silver: #C0C0C0;
+      --bronze: #CD7F32;
+      --bg:     #0f0c29;
+      --card:   rgba(255,255,255,0.07);
+      --accent: #a855f7;
+      --accent2:#06b6d4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      color: #fff;
+      padding: 24px 16px 60px;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      margin-bottom: 36px;
+      position: relative;
+    }
+    header h1 {
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      font-weight: 900;
+      background: linear-gradient(90deg, #f9a8d4, #a855f7, #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -1px;
+      text-shadow: none;
+    }
+    header p { color: #a0aec0; margin-top: 6px; font-size: .95rem; }
+    .stars { font-size: 1.4rem; letter-spacing: 4px; margin-bottom: 8px; }
+
+    /* ── Layout ── */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      gap: 24px;
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px;
+      padding: 28px;
+      backdrop-filter: blur(12px);
+    }
+    .card h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #e2e8f0;
+    }
+    .card h2 span.icon { font-size: 1.4rem; }
+
+    /* ── Form ── */
+    .form-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .form-row input {
+      flex: 1;
+      min-width: 160px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .form-row input::placeholder { color: #718096; }
+    .form-row input:focus { border-color: var(--accent); }
+
+    .emoji-picker {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
+    .emoji-option {
+      font-size: 1.5rem;
+      cursor: pointer;
+      border-radius: 10px;
+      padding: 6px 10px;
+      border: 2px solid transparent;
+      background: rgba(255,255,255,0.06);
+      transition: all .15s;
+      user-select: none;
+    }
+    .emoji-option:hover { background: rgba(255,255,255,0.14); }
+    .emoji-option.selected { border-color: var(--accent); background: rgba(168,85,247,.25); }
+
+    /* ── Buttons ── */
+    .btn {
+      padding: 12px 24px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 700;
+      font-size: .95rem;
+      cursor: pointer;
+      transition: all .2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.12); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-danger {
+      background: rgba(239,68,68,.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239,68,68,.3);
+    }
+    .btn-danger:hover { background: rgba(239,68,68,.35); }
+
+    /* ── Participant list ── */
+    #participant-list { display: flex; flex-direction: column; gap: 10px; }
+    .participant-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 14px;
+      padding: 12px 16px;
+      border: 1px solid rgba(255,255,255,0.08);
+      animation: fadeIn .3s ease;
+    }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+
+    .p-avatar { font-size: 1.6rem; flex-shrink: 0; }
+    .p-name { flex: 1; font-weight: 600; font-size: 1rem; }
+    .p-score-display {
+      font-size: 1.2rem;
+      font-weight: 800;
+      min-width: 48px;
+      text-align: center;
+      color: #a855f7;
+    }
+    .score-controls { display: flex; gap: 6px; align-items: center; }
+    .score-btn {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      border: none;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all .15s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .score-btn.plus {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+    }
+    .score-btn.minus {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #fff;
+    }
+    .score-btn:hover { transform: scale(1.12); }
+    .score-btn:active { transform: scale(.96); }
+
+    .custom-score-input {
+      width: 56px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      font-size: .85rem;
+      text-align: center;
+      outline: none;
+    }
+    .custom-score-input:focus { border-color: var(--accent); }
+
+    .remove-btn {
+      background: none;
+      border: none;
+      color: #718096;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      transition: color .15s;
+    }
+    .remove-btn:hover { color: #ef4444; }
+
+    /* ── Ranking ── */
+    #ranking-list { display: flex; flex-direction: column; gap: 10px; }
+    .rank-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.04);
+      transition: all .35s cubic-bezier(.34,1.56,.64,1);
+      position: relative;
+      overflow: hidden;
+    }
+    .rank-item::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      border-radius: 4px 0 0 4px;
+    }
+    .rank-item.pos-1 { background: rgba(255,215,0,.08); border-color: rgba(255,215,0,.3); }
+    .rank-item.pos-1::before { background: var(--gold); }
+    .rank-item.pos-2 { background: rgba(192,192,192,.08); border-color: rgba(192,192,192,.25); }
+    .rank-item.pos-2::before { background: var(--silver); }
+    .rank-item.pos-3 { background: rgba(205,127,50,.08); border-color: rgba(205,127,50,.25); }
+    .rank-item.pos-3::before { background: var(--bronze); }
+
+    .rank-pos {
+      font-size: 1.3rem;
+      font-weight: 900;
+      min-width: 36px;
+      text-align: center;
+    }
+    .pos-1 .rank-pos { color: var(--gold); }
+    .pos-2 .rank-pos { color: var(--silver); }
+    .pos-3 .rank-pos { color: var(--bronze); }
+
+    .rank-avatar { font-size: 1.8rem; }
+    .rank-name { flex: 1; font-weight: 700; font-size: 1.05rem; }
+    .rank-score {
+      font-size: 1.5rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #a855f7, #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .rank-badge {
+      font-size: 1.2rem;
+      margin-left: 4px;
+    }
+
+    /* ── Controls bar ── */
+    .controls-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .controls-bar select {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      font-size: .9rem;
+      outline: none;
+      cursor: pointer;
+    }
+    .controls-bar select option { background: #302b63; }
+
+    /* ── Empty state ── */
+    .empty-state {
+      text-align: center;
+      padding: 32px;
+      color: #4a5568;
+    }
+    .empty-state .big-icon { font-size: 3rem; margin-bottom: 10px; }
+
+    /* ── Toast ── */
+    #toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      background: rgba(30,20,60,.95);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-size: .9rem;
+      animation: slideIn .3s ease;
+      backdrop-filter: blur(8px);
+    }
+    @keyframes slideIn { from { opacity:0; transform:translateX(40px); } to { opacity:1; transform:translateX(0); } }
+
+    /* ── Confetti canvas ── */
+    #confetti-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 9998;
+    }
+
+    /* ── Reset btn ── */
+    .reset-section {
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    /* ── Score step input ── */
+    .step-label { color: #a0aec0; font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+  <div id="toast-container"></div>
+
+  <header>
+    <div class="stars">🌟✨🏆✨🌟</div>
+    <h1>Placar de Campeoes</h1>
+    <p>Cadastre participantes, gerencie pontos e acompanhe o ranking ao vivo!</p>
+  </header>
+
+  <div class="container">
+
+    <!-- ── Cadastro ── -->
+    <div class="card">
+      <h2><span class="icon">👤</span> Cadastrar Participante</h2>
+      <div class="form-row">
+        <input id="input-name" type="text" placeholder="Nome do participante..." maxlength="30" />
+        <input id="input-team" type="text" placeholder="Equipe / Categoria (opcional)" maxlength="20" />
+      </div>
+      <div class="emoji-picker" id="emoji-picker">
+        <!-- emojis inserted by JS -->
+      </div>
+      <div class="form-row" style="margin-top:4px;">
+        <button class="btn btn-primary" onclick="addParticipant()">
+          ➕ Adicionar
+        </button>
+      </div>
+    </div>
+
+    <!-- ── Controle de Pontuacao ── -->
+    <div class="card">
+      <h2><span class="icon">🎯</span> Controle de Pontuacao</h2>
+      <div class="controls-bar">
+        <span class="step-label">Passo rapido:</span>
+        <select id="score-step">
+          <option value="1">+/- 1 ponto</option>
+          <option value="5">+/- 5 pontos</option>
+          <option value="10" selected>+/- 10 pontos</option>
+          <option value="25">+/- 25 pontos</option>
+          <option value="50">+/- 50 pontos</option>
+          <option value="100">+/- 100 pontos</option>
+        </select>
+      </div>
+      <div id="participant-list">
+        <div class="empty-state">
+          <div class="big-icon">🎮</div>
+          <p>Nenhum participante cadastrado ainda.</p>
+          <p>Use o formulario acima para comecar!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Ranking ── -->
+    <div class="card">
+      <h2><span class="icon">🏆</span> Ranking ao Vivo</h2>
+      <div id="ranking-list">
+        <div class="empty-state">
+          <div class="big-icon">📊</div>
+          <p>O ranking aparecera aqui assim que houver participantes.</p>
+        </div>
+      </div>
+      <div class="reset-section" style="margin-top:20px;">
+        <button class="btn btn-danger" onclick="confirmResetAll()">
+          🗑️ Zerar Todos os Pontos
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+  // ─── State ───────────────────────────────────────────────────────────────
+  const STORAGE_KEY = 'placar_campeoes_v1';
+
+  let state = {
+    participants: [],   // { id, name, team, emoji, score }
+    selectedEmoji: '🎯',
+  };
+
+  const AVATARS = ['🎯','🦁','🐯','🦊','🦅','🐉','🌟','🔥','💎','🚀','🎸','🎩','🤖','👑','🦋','🏄','⚡','🍀','🎲','🦄'];
+
+  // ─── Init ─────────────────────────────────────────────────────────────────
+  function init() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try { state = { ...state, ...JSON.parse(saved) }; } catch(e) {}
+    }
+    buildEmojiPicker();
+    render();
+  }
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      participants: state.participants,
+      selectedEmoji: state.selectedEmoji,
+    }));
+  }
+
+  // ─── Emoji Picker ─────────────────────────────────────────────────────────
+  function buildEmojiPicker() {
+    const picker = document.getElementById('emoji-picker');
+    picker.innerHTML = AVATARS.map(e =>
+      `<span class="emoji-option${e === state.selectedEmoji ? ' selected' : ''}"
+             onclick="selectEmoji('${e}')">${e}</span>`
+    ).join('');
+  }
+
+  function selectEmoji(e) {
+    state.selectedEmoji = e;
+    buildEmojiPicker();
+  }
+
+  // ─── Add Participant ───────────────────────────────────────────────────────
+  function addParticipant() {
+    const nameEl = document.getElementById('input-name');
+    const teamEl = document.getElementById('input-team');
+    const name = nameEl.value.trim();
+    const team = teamEl.value.trim();
+
+    if (!name) { toast('⚠️ Digite o nome do participante!'); return; }
+    if (state.participants.find(p => p.name.toLowerCase() === name.toLowerCase())) {
+      toast('⚠️ Participante ja cadastrado!'); return;
+    }
+
+    state.participants.push({
+      id: Date.now(),
+      name,
+      team,
+      emoji: state.selectedEmoji,
+      score: 0,
+    });
+
+    nameEl.value = '';
+    teamEl.value = '';
+    save();
+    render();
+    toast(`🎉 ${name} entrou na disputa!`);
+  }
+
+  // allow Enter key on name input
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('input-name').addEventListener('keydown', e => {
+      if (e.key === 'Enter') addParticipant();
+    });
+  });
+
+  // ─── Score ────────────────────────────────────────────────────────────────
+  function getStep() {
+    return parseInt(document.getElementById('score-step').value, 10);
+  }
+
+  function changeScore(id, delta) {
+    const p = state.participants.find(p => p.id === id);
+    if (!p) return;
+    const prev = p.score;
+    p.score = Math.max(0, p.score + delta);
+    save();
+    render();
+
+    if (delta > 0) {
+      toast(`${p.emoji} +${delta} para ${p.name}! (${p.score} pts)`);
+      if (isNewLeader(p)) launchConfetti();
+    } else {
+      toast(`${p.emoji} ${delta} de ${p.name}. (${p.score} pts)`);
+    }
+  }
+
+  function setCustomScore(id, val) {
+    const p = state.participants.find(p => p.id === id);
+    if (!p) return;
+    const n = parseInt(val, 10);
+    if (isNaN(n) || n < 0) return;
+    p.score = n;
+    save();
+    render();
+  }
+
+  function isNewLeader(participant) {
+    const sorted = [...state.participants].sort((a,b) => b.score - a.score);
+    return sorted[0]?.id === participant.id && sorted[0]?.score > 0;
+  }
+
+  // ─── Remove ───────────────────────────────────────────────────────────────
+  function removeParticipant(id) {
+    const p = state.participants.find(p => p.id === id);
+    if (!p) return;
+    if (!confirm(`Remover "${p.name}" do placar?`)) return;
+    state.participants = state.participants.filter(p => p.id !== id);
+    save();
+    render();
+    toast(`👋 ${p.name} foi removido.`);
+  }
+
+  // ─── Reset ────────────────────────────────────────────────────────────────
+  function confirmResetAll() {
+    if (!state.participants.length) { toast('Nenhum participante para zerar!'); return; }
+    if (!confirm('Zerar TODOS os pontos? Esta acao nao pode ser desfeita.')) return;
+    state.participants.forEach(p => p.score = 0);
+    save();
+    render();
+    toast('🔄 Todos os pontos foram zerados!');
+  }
+
+  // ─── Render ───────────────────────────────────────────────────────────────
+  const medals = ['🥇','🥈','🥉'];
+
+  function render() {
+    renderParticipantList();
+    renderRanking();
+  }
+
+  function renderParticipantList() {
+    const el = document.getElementById('participant-list');
+    if (!state.participants.length) {
+      el.innerHTML = `<div class="empty-state">
+        <div class="big-icon">🎮</div>
+        <p>Nenhum participante cadastrado ainda.</p>
+        <p>Use o formulario acima para comecar!</p>
+      </div>`;
+      return;
+    }
+
+    el.innerHTML = state.participants.map(p => `
+      <div class="participant-item" id="pi-${p.id}">
+        <span class="p-avatar">${p.emoji}</span>
+        <span class="p-name">${esc(p.name)}${p.team ? `<br><small style="color:#718096;font-weight:400">${esc(p.team)}</small>` : ''}</span>
+        <div class="score-controls">
+          <button class="score-btn minus" onclick="changeScore(${p.id}, -getStep())">−</button>
+          <input class="custom-score-input" type="number" min="0" value="${p.score}"
+                 onchange="setCustomScore(${p.id}, this.value)"
+                 title="Clique para editar pontuacao diretamente" />
+          <button class="score-btn plus" onclick="changeScore(${p.id}, getStep())">+</button>
+        </div>
+        <span class="p-score-display">${p.score} pts</span>
+        <button class="remove-btn" onclick="removeParticipant(${p.id})" title="Remover participante">✕</button>
+      </div>
+    `).join('');
+  }
+
+  function renderRanking() {
+    const el = document.getElementById('ranking-list');
+    if (!state.participants.length) {
+      el.innerHTML = `<div class="empty-state">
+        <div class="big-icon">📊</div>
+        <p>O ranking aparecera aqui assim que houver participantes.</p>
+      </div>`;
+      return;
+    }
+
+    const sorted = [...state.participants].sort((a,b) => b.score - a.score || a.name.localeCompare(b.name));
+
+    el.innerHTML = sorted.map((p, i) => {
+      const posClass = i < 3 ? `pos-${i+1}` : '';
+      const badge = medals[i] ?? `#${i+1}`;
+      const isTied = i > 0 && sorted[i-1].score === p.score;
+      return `
+        <div class="rank-item ${posClass}" id="ri-${p.id}">
+          <span class="rank-pos">${medals[i] ?? `${i+1}`}</span>
+          <span class="rank-avatar">${p.emoji}</span>
+          <span class="rank-name">${esc(p.name)}${p.team ? `<br><small style="color:#718096;font-weight:400">${esc(p.team)}</small>` : ''}</span>
+          <span class="rank-score">${p.score}</span>
+          <span style="color:#a0aec0;font-size:.8rem;margin-left:2px;">pts</span>
+          ${isTied ? '<span class="rank-badge" title="Empate">🤝</span>' : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ─── Utilities ────────────────────────────────────────────────────────────
+  function esc(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function toast(msg) {
+    const c = document.getElementById('toast-container');
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    c.appendChild(t);
+    setTimeout(() => t.remove(), 3000);
+  }
+
+  // ─── Confetti ─────────────────────────────────────────────────────────────
+  function launchConfetti() {
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const particles = Array.from({length: 80}, () => ({
+      x: Math.random() * canvas.width,
+      y: -20,
+      r: Math.random() * 6 + 3,
+      d: Math.random() * 3 + 1,
+      color: `hsl(${Math.random()*360},90%,65%)`,
+      tilt: Math.random() * 10 - 5,
+      tiltAngle: 0,
+      tiltSpeed: Math.random() * .08 + .02,
+    }));
+
+    let frame = 0;
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.tiltAngle += p.tiltSpeed;
+        p.y += p.d + 1;
+        p.x += Math.sin(p.tiltAngle) * 2;
+        p.tilt = Math.sin(p.tiltAngle) * 12;
+        ctx.beginPath();
+        ctx.lineWidth = p.r;
+        ctx.strokeStyle = p.color;
+        ctx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+        ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+        ctx.stroke();
+      });
+      frame++;
+      if (frame < 120) requestAnimationFrame(draw);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    draw();
+  }
+
+  // ─── Boot ─────────────────────────────────────────────────────────────────
+  init();
+  </script>
+</body>
+</html>
