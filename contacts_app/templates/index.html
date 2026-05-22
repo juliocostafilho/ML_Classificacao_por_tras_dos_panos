@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Meus Contatos{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Agenda de Contatos</h1>
+  <form class="search-form" action="{{ url_for('index') }}" method="get">
+    <input type="text" name="q" placeholder="Buscar por nome, telefone ou email..." value="{{ query }}">
+    <button type="submit" class="btn btn-secondary">Buscar</button>
+    {% if query %}
+      <a href="{{ url_for('index') }}" class="btn btn-ghost">Limpar</a>
+    {% endif %}
+  </form>
+</div>
+
+{% if contacts %}
+  <div class="contacts-grid">
+    {% for c in contacts %}
+    <div class="card">
+      <div class="card-avatar">{{ c.name[0].upper() }}</div>
+      <div class="card-body">
+        <h2 class="card-name">{{ c.name }}</h2>
+        <ul class="card-details">
+          {% if c.phone %}
+            <li><span class="icon">&#128222;</span> {{ c.phone }}</li>
+          {% endif %}
+          {% if c.email %}
+            <li><span class="icon">&#9993;</span> {{ c.email }}</li>
+          {% endif %}
+          {% if c.address %}
+            <li><span class="icon">&#128205;</span> {{ c.address }}</li>
+          {% endif %}
+          {% if c.birthday %}
+            <li><span class="icon">&#127874;</span> {{ c.birthday }}</li>
+          {% endif %}
+        </ul>
+      </div>
+      <div class="card-actions">
+        <a href="{{ url_for('edit', contact_id=c.id) }}" class="btn btn-secondary btn-sm">Editar</a>
+        <form action="{{ url_for('delete', contact_id=c.id) }}" method="post"
+              onsubmit="return confirm('Remover {{ c.name }}?')">
+          <button type="submit" class="btn btn-danger btn-sm">Excluir</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    {% if query %}
+      <p>Nenhum contato encontrado para "<strong>{{ query }}</strong>".</p>
+    {% else %}
+      <p>Nenhum contato cadastrado ainda.</p>
+      <a href="{{ url_for('add') }}" class="btn btn-primary">Adicionar primeiro contato</a>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}
