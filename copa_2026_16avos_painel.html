@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Copa do Mundo 2026 – Painel 16 Avos de Final</title>
+  <style>
+    :root {
+      --gold: #FFD700;
+      --dark: #0a0e1a;
+      --card-bg: #131929;
+      --card-border: #1e2d4a;
+      --text-primary: #e8eaf0;
+      --text-muted: #8899bb;
+      --green: #22c55e;
+      --blue: #3b82f6;
+      --red: #ef4444;
+      --orange: #f97316;
+      --purple: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--dark);
+      color: var(--text-primary);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: linear-gradient(135deg, #0f1c35 0%, #1a2e55 50%, #0f1c35 100%);
+      border-bottom: 2px solid var(--gold);
+      padding: 28px 20px 22px;
+      text-align: center;
+    }
+    .header h1 {
+      font-size: clamp(1.6rem, 4vw, 2.8rem);
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: 1px;
+      text-shadow: 0 0 30px rgba(255,215,0,.4);
+    }
+    .header p {
+      color: var(--text-muted);
+      margin-top: 6px;
+      font-size: .95rem;
+    }
+    .trophy { font-size: 2.5rem; margin-bottom: 8px; }
+
+    /* ── Legend ── */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      padding: 14px 20px;
+      background: #0d1525;
+      border-bottom: 1px solid var(--card-border);
+      font-size: .82rem;
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; }
+    .dot-green  { background: var(--green);  }
+    .dot-blue   { background: var(--blue);   }
+    .dot-orange { background: var(--orange); }
+    .dot-red    { background: var(--red);    }
+
+    /* ── Day section ── */
+    .day-section { padding: 28px 16px 4px; max-width: 1280px; margin: 0 auto; }
+    .day-label {
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      border-left: 3px solid var(--gold);
+      padding-left: 10px;
+      margin-bottom: 14px;
+    }
+
+    /* ── Grid ── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 16px 16px;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 18px 20px 16px;
+      position: relative;
+      overflow: hidden;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(0,0,0,.5); }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+    .card.fav-high::before   { background: var(--green); }
+    .card.fav-med::before    { background: var(--blue);  }
+    .card.fav-close::before  { background: var(--orange);}
+    .card.fav-upset::before  { background: var(--red);   }
+
+    /* venue */
+    .venue {
+      font-size: .72rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* matchup row */
+    .matchup {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .team {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      width: 42%;
+    }
+    .flag { font-size: 2rem; line-height: 1; }
+    .team-name {
+      font-size: .88rem;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .team-seed {
+      font-size: .7rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    .vs-block { text-align: center; }
+    .vs { font-size: .75rem; color: var(--text-muted); font-weight: 600; }
+
+    /* score prediction */
+    .score-box {
+      background: #0a1020;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .score-label { font-size: .68rem; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+    .score-value { font-size: 1.7rem; font-weight: 800; color: var(--gold); letter-spacing: 2px; }
+    .score-prob { font-size: .72rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* prob bars */
+    .probs { margin-bottom: 12px; }
+    .prob-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: .78rem;
+    }
+    .prob-label { width: 90px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .prob-bar-wrap { flex: 1; background: #0d1830; border-radius: 4px; height: 8px; }
+    .prob-bar { height: 8px; border-radius: 4px; }
+    .bar-win1 { background: #3b82f6; }
+    .bar-draw { background: #f59e0b; }
+    .bar-win2 { background: #6366f1; }
+    .prob-pct { width: 34px; text-align: right; font-weight: 600; color: var(--text-primary); }
+
+    /* advance badge */
+    .advance {
+      display: flex;
+      justify-content: center;
+    }
+    .advance-badge {
+      font-size: .72rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 20px;
+      letter-spacing: .5px;
+    }
+    .badge-high   { background: rgba(34,197,94,.15);  color: var(--green);  border: 1px solid rgba(34,197,94,.3);  }
+    .badge-med    { background: rgba(59,130,246,.15); color: var(--blue);   border: 1px solid rgba(59,130,246,.3); }
+    .badge-close  { background: rgba(249,115,22,.15); color: var(--orange); border: 1px solid rgba(249,115,22,.3); }
+    .badge-upset  { background: rgba(239,68,68,.15);  color: var(--red);    border: 1px solid rgba(239,68,68,.3);  }
+
+    /* stats row */
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: .72rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--card-border);
+      padding-top: 10px;
+      margin-top: 10px;
+      gap: 4px;
+    }
+    .stat-item { text-align: center; }
+    .stat-val { font-weight: 700; color: var(--text-primary); font-size: .82rem; display: block; }
+
+    /* summary table */
+    .summary-section {
+      max-width: 1280px;
+      margin: 30px auto 0;
+      padding: 0 16px 40px;
+    }
+    .summary-section h2 {
+      color: var(--gold);
+      font-size: 1.2rem;
+      font-weight: 700;
+      border-left: 3px solid var(--gold);
+      padding-left: 10px;
+      margin-bottom: 16px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .83rem;
+    }
+    th {
+      background: #0d1830;
+      color: var(--text-muted);
+      font-size: .7rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 10px 12px;
+      text-align: left;
+    }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--card-border); }
+    tr:hover td { background: #151d32; }
+    .w { color: var(--green); font-weight: 700; }
+    .d { color: #f59e0b; font-weight: 700; }
+    .l { color: var(--red); font-weight: 700; }
+
+    footer {
+      text-align: center;
+      font-size: .72rem;
+      color: var(--text-muted);
+      padding: 20px;
+      border-top: 1px solid var(--card-border);
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════ HEADER ════════════════ -->
+<div class="header">
+  <div class="trophy">🏆</div>
+  <h1>COPA DO MUNDO FIFA 2026</h1>
+  <h1 style="font-size:clamp(1rem,2.5vw,1.6rem);color:#c8d8f0;margin-top:4px;">Análise Estatística — 16 Avos de Final</h1>
+  <p>28 jun – 3 jul 2026 &nbsp;|&nbsp; Baseado em dados da fase de grupos e estatísticas avançadas &nbsp;|&nbsp; Atualizado: 28/06/2026</p>
+</div>
+
+<!-- ════════════════ LEGEND ════════════════ -->
+<div class="legend">
+  <span style="color:var(--text-muted);font-weight:600;">Grau de certeza:</span>
+  <div class="legend-item"><div class="dot dot-green"></div> Alta (≥85%)</div>
+  <div class="legend-item"><div class="dot dot-blue"></div> Moderada (70–84%)</div>
+  <div class="legend-item"><div class="dot dot-orange"></div> Equilibrado (55–69%)</div>
+  <div class="legend-item"><div class="dot dot-red"></div> Incerto / Virada possível (&lt;55%)</div>
+</div>
+
+
+<!-- ═══════════════ JUNHO 28 ═══════════════ -->
+<div class="day-section">
+  <div class="day-label">📅 Domingo, 28 de junho de 2026</div>
+</div>
+<div class="grid">
+
+  <!-- 1. África do Sul vs Canadá -->
+  <div class="card fav-med">
+    <div class="venue">📍 SoFi Stadium — Inglewood, CA &nbsp;|&nbsp; 16h00 (local)</div>
+    <div class="matchup">
+      <div class="team">
+        <div class="flag">🇿🇦</div>
+        <div class="team-name">África do Sul</div>
+        <div class="team-seed">3º Lugar – Grupo A</div>
+      </div>
+      <div class="vs-block"><span class="vs">VS</span></div>
+      <div class="team">
+        <div class="flag">🇨🇦</div>
+        <div class="team-name">Canadá</div>
+        <div class="team-seed">2º Lugar – Grupo H</div>
+      </div>
+    </div>
+    <div class="score-box">
+      <div class="score-label">Placar mais provável</div>
+      <div class="score-value">0 – 2</div>
+      <div class="score-prob">Probabilidade do placar: ~34%</div>
+    </div>
+    <div class="probs">
+      <div class="prob-row">
+        <span class="prob-label">🇿🇦 África do Sul</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win1" style="width:13%"></div></div>
+        <span class="prob-pct">13%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">Empate</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-draw" style="width:10%"></div></div>
+        <span class="prob-pct">10%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">🇨🇦 Canadá</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win2" style="width:77%"></div></div>
+        <span class="prob-pct">77%</span>
+      </div>
+    </div>
+    <div class="advance"><span class="advance-badge badge-med">🇨🇦 Canadá avança — 77% de probabilidade</span></div>
+    <div class="stats-row">
+      <div class="stat-item"><span class="stat-val">Jonathan David</span>Destaque CAN</div>
+      <div class="stat-item"><span class="stat-val">Percy Tau</span>Destaque RSA</div>
+      <div class="stat-item"><span class="stat-val">-340</span>Odds CAN (MO americano)</div>
+    </div>
+  </div>
+
+</div><!-- end grid jun 28 -->
+
+
+<!-- ═══════════════ JUNHO 29 ═══════════════ -->
+<div class="day-section">
+  <div class="day-label">📅 Segunda-feira, 29 de junho de 2026</div>
+</div>
+<div class="grid">
+
+  <!-- 2. Brasil vs Japão -->
+  <div class="card fav-med">
+    <div class="venue">📍 NRG Stadium — Houston, TX &nbsp;|&nbsp; 13h00 (local)</div>
+    <div class="matchup">
+      <div class="team">
+        <div class="flag">🇧🇷</div>
+        <div class="team-name">Brasil</div>
+        <div class="team-seed">1º Lugar – Grupo C (7 pts)</div>
+      </div>
+      <div class="vs-block"><span class="vs">VS</span></div>
+      <div class="team">
+        <div class="flag">🇯🇵</div>
+        <div class="team-name">Japão</div>
+        <div class="team-seed">2º Lugar – Grupo F (5 pts)</div>
+      </div>
+    </div>
+    <div class="score-box">
+      <div class="score-label">Placar mais provável</div>
+      <div class="score-value">2 – 1</div>
+      <div class="score-prob">Probabilidade do placar: ~36%</div>
+    </div>
+    <div class="probs">
+      <div class="prob-row">
+        <span class="prob-label">🇧🇷 Brasil</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win1" style="width:76%"></div></div>
+        <span class="prob-pct">76%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">Empate</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-draw" style="width:12%"></div></div>
+        <span class="prob-pct">12%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">🇯🇵 Japão</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win2" style="width:12%"></div></div>
+        <span class="prob-pct">12%</span>
+      </div>
+    </div>
+    <div class="advance"><span class="advance-badge badge-med">🇧🇷 Brasil avança — 76% de probabilidade</span></div>
+    <div class="stats-row">
+      <div class="stat-item"><span class="stat-val">7G / 1S</span>Gols BRA (grupos)</div>
+      <div class="stat-item"><span class="stat-val">7G / 3S</span>Gols JPN (grupos)</div>
+      <div class="stat-item"><span class="stat-val">Vinicius Jr.</span>Destaque BRA</div>
+    </div>
+  </div>
+
+  <!-- 3. Alemanha vs Paraguai -->
+  <div class="card fav-high">
+    <div class="venue">📍 Gillette Stadium — Boston, MA &nbsp;|&nbsp; 16h30 (local)</div>
+    <div class="matchup">
+      <div class="team">
+        <div class="flag">🇩🇪</div>
+        <div class="team-name">Alemanha</div>
+        <div class="team-seed">1º Lugar – Grupo E (9 pts)</div>
+      </div>
+      <div class="vs-block"><span class="vs">VS</span></div>
+      <div class="team">
+        <div class="flag">🇵🇾</div>
+        <div class="team-name">Paraguai</div>
+        <div class="team-seed">2º Lugar – Grupo D</div>
+      </div>
+    </div>
+    <div class="score-box">
+      <div class="score-label">Placar mais provável</div>
+      <div class="score-value">3 – 1</div>
+      <div class="score-prob">Probabilidade do placar: ~40%</div>
+    </div>
+    <div class="probs">
+      <div class="prob-row">
+        <span class="prob-label">🇩🇪 Alemanha</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win1" style="width:88%"></div></div>
+        <span class="prob-pct">88%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">Empate</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-draw" style="width:7%"></div></div>
+        <span class="prob-pct">7%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">🇵🇾 Paraguai</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win2" style="width:5%"></div></div>
+        <span class="prob-pct">5%</span>
+      </div>
+    </div>
+    <div class="advance"><span class="advance-badge badge-high">🇩🇪 Alemanha avança — 88% de probabilidade</span></div>
+    <div class="stats-row">
+      <div class="stat-item"><span class="stat-val">10G / 0S</span>Gols ALE (grupos)</div>
+      <div class="stat-item"><span class="stat-val">Müller / Kane</span>Destaque ALE</div>
+      <div class="stat-item"><span class="stat-val">-750</span>Odds ALE (MO americano)</div>
+    </div>
+  </div>
+
+  <!-- 4. Holanda vs Marrocos -->
+  <div class="card fav-close">
+    <div class="venue">📍 Estadio BBVA — Monterrey, México &nbsp;|&nbsp; 21h00 (local)</div>
+    <div class="matchup">
+      <div class="team">
+        <div class="flag">🇳🇱</div>
+        <div class="team-name">Holanda</div>
+        <div class="team-seed">1º Lugar – Grupo F (7 pts)</div>
+      </div>
+      <div class="vs-block"><span class="vs">VS</span></div>
+      <div class="team">
+        <div class="flag">🇲🇦</div>
+        <div class="team-name">Marrocos</div>
+        <div class="team-seed">3º Lugar – Grupo C</div>
+      </div>
+    </div>
+    <div class="score-box">
+      <div class="score-label">Placar mais provável</div>
+      <div class="score-value">2 – 1</div>
+      <div class="score-prob">Probabilidade do placar: ~33%</div>
+    </div>
+    <div class="probs">
+      <div class="prob-row">
+        <span class="prob-label">🇳🇱 Holanda</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win1" style="width:65%"></div></div>
+        <span class="prob-pct">65%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">Empate</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-draw" style="width:18%"></div></div>
+        <span class="prob-pct">18%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">🇲🇦 Marrocos</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win2" style="width:17%"></div></div>
+        <span class="prob-pct">17%</span>
+      </div>
+    </div>
+    <div class="advance"><span class="advance-badge badge-close">🇳🇱 Holanda avança — 65% de probabilidade</span></div>
+    <div class="stats-row">
+      <div class="stat-item"><span class="stat-val">Van Dijk</span>Pilar defensivo</div>
+      <div class="stat-item"><span class="stat-val">En-Nesyri</span>Destaque MAR</div>
+      <div class="stat-item"><span class="stat-val">-188</span>Odds HOL (MO americano)</div>
+    </div>
+  </div>
+
+</div><!-- end grid jun 29 -->
+
+
+<!-- ═══════════════ JUNHO 30 ═══════════════ -->
+<div class="day-section">
+  <div class="day-label">📅 Terça-feira, 30 de junho de 2026</div>
+</div>
+<div class="grid">
+
+  <!-- 5. Costa do Marfim vs Noruega -->
+  <div class="card fav-close">
+    <div class="venue">📍 AT&T Stadium — Dallas, TX &nbsp;|&nbsp; 15h00 (local)</div>
+    <div class="matchup">
+      <div class="team">
+        <div class="flag">🇨🇮</div>
+        <div class="team-name">Costa do Marfim</div>
+        <div class="team-seed">2º Lugar – Grupo K</div>
+      </div>
+      <div class="vs-block"><span class="vs">VS</span></div>
+      <div class="team">
+        <div class="flag">🇳🇴</div>
+        <div class="team-name">Noruega</div>
+        <div class="team-seed">2º Lugar – Grupo I (6 pts)</div>
+      </div>
+    </div>
+    <div class="score-box">
+      <div class="score-label">Placar mais provável</div>
+      <div class="score-value">1 – 2</div>
+      <div class="score-prob">Probabilidade do placar: ~36%</div>
+    </div>
+    <div class="probs">
+      <div class="prob-row">
+        <span class="prob-label">🇨🇮 C. do Marfim</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win1" style="width:22%"></div></div>
+        <span class="prob-pct">22%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">Empate</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-draw" style="width:13%"></div></div>
+        <span class="prob-pct">13%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">🇳🇴 Noruega</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win2" style="width:65%"></div></div>
+        <span class="prob-pct">65%</span>
+      </div>
+    </div>
+    <div class="advance"><span class="advance-badge badge-close">🇳🇴 Noruega avança — 65% de probabilidade</span></div>
+    <div class="stats-row">
+      <div class="stat-item"><span class="stat-val">7G / 2 jogos</span>Gols NOR</div>
+      <div class="stat-item"><span class="stat-val">Haaland</span>Destaque NOR</div>
+      <div class="stat-item"><span class="stat-val">1,85 chutes/g</span>Haaland a gol</div>
+    </div>
+  </div>
+
+  <!-- 6. França vs Suécia -->
+  <div class="card fav-high">
+    <div class="venue">📍 MetLife Stadium — East Rutherford, NJ &nbsp;|&nbsp; 18h00 (local)</div>
+    <div class="matchup">
+      <div class="team">
+        <div class="flag">🇫🇷</div>
+        <div class="team-name">França</div>
+        <div class="team-seed">1º Lugar – Grupo I (9 pts)</div>
+      </div>
+      <div class="vs-block"><span class="vs">VS</span></div>
+      <div class="team">
+        <div class="flag">🇸🇪</div>
+        <div class="team-name">Suécia</div>
+        <div class="team-seed">3º Lugar – Grupo F</div>
+      </div>
+    </div>
+    <div class="score-box">
+      <div class="score-label">Placar mais provável</div>
+      <div class="score-value">3 – 0</div>
+      <div class="score-prob">Probabilidade do placar: ~44%</div>
+    </div>
+    <div class="probs">
+      <div class="prob-row">
+        <span class="prob-label">🇫🇷 França</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win1" style="width:90%"></div></div>
+        <span class="prob-pct">90%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">Empate</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-draw" style="width:6%"></div></div>
+        <span class="prob-pct">6%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">🇸🇪 Suécia</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win2" style="width:4%"></div></div>
+        <span class="prob-pct">4%</span>
+      </div>
+    </div>
+    <div class="advance"><span class="advance-badge badge-high">🇫🇷 França avança — 90% de probabilidade</span></div>
+    <div class="stats-row">
+      <div class="stat-item"><span class="stat-val">10G / 3 jogos</span>Gols FRA</div>
+      <div class="stat-item"><span class="stat-val">Mbappé/Dembélé</span>Destaque FRA</div>
+      <div class="stat-item"><span class="stat-val">-950</span>Odds FRA (MO americano)</div>
+    </div>
+  </div>
+
+  <!-- 7. México vs Equador -->
+  <div class="card fav-med">
+    <div class="venue">📍 Estadio Azteca — Cidade do México &nbsp;|&nbsp; 21h00 (local)</div>
+    <div class="matchup">
+      <div class="team">
+        <div class="flag">🇲🇽</div>
+        <div class="team-name">México</div>
+        <div class="team-seed">1º Lugar – Grupo A (9 pts)</div>
+      </div>
+      <div class="vs-block"><span class="vs">VS</span></div>
+      <div class="team">
+        <div class="flag">🇪🇨</div>
+        <div class="team-name">Equador</div>
+        <div class="team-seed">3º Lugar – Grupo E (4 pts)</div>
+      </div>
+    </div>
+    <div class="score-box">
+      <div class="score-label">Placar mais provável</div>
+      <div class="score-value">2 – 0</div>
+      <div class="score-prob">Probabilidade do placar: ~40%</div>
+    </div>
+    <div class="probs">
+      <div class="prob-row">
+        <span class="prob-label">🇲🇽 México</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win1" style="width:74%"></div></div>
+        <span class="prob-pct">74%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">Empate</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-draw" style="width:12%"></div></div>
+        <span class="prob-pct">12%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">🇪🇨 Equador</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win2" style="width:14%"></div></div>
+        <span class="prob-pct">14%</span>
+      </div>
+    </div>
+    <div class="advance"><span class="advance-badge badge-med">🇲🇽 México avança — 74% de probabilidade</span></div>
+    <div class="stats-row">
+      <div class="stat-item"><span class="stat-val">6G / 0S</span>Gols MEX (grupos)</div>
+      <div class="stat-item"><span class="stat-val">Azteca</span>Torcida toda MEX</div>
+      <div class="stat-item"><span class="stat-val">ECU bateu ALE!</span>Surpresa do grupo E</div>
+    </div>
+  </div>
+
+</div><!-- end grid jun 30 -->
+
+
+<!-- ═══════════════ JULHO 1 ═══════════════ -->
+<div class="day-section">
+  <div class="day-label">📅 Quarta-feira, 1 de julho de 2026</div>
+</div>
+<div class="grid">
+
+  <!-- 8. Inglaterra vs Congo -->
+  <div class="card fav-high">
+    <div class="venue">📍 Mercedes-Benz Stadium — Atlanta, GA &nbsp;|&nbsp; 14h00 (local)</div>
+    <div class="matchup">
+      <div class="team">
+        <div class="flag">🏴󠁧󠁢󠁥󠁮󠁧󠁿</div>
+        <div class="team-name">Inglaterra</div>
+        <div class="team-seed">1º Lugar – Grupo G</div>
+      </div>
+      <div class="vs-block"><span class="vs">VS</span></div>
+      <div class="team">
+        <div class="flag">🇨🇩</div>
+        <div class="team-name">Rep. D. Congo</div>
+        <div class="team-seed">3º Lugar – Grupo J</div>
+      </div>
+    </div>
+    <div class="score-box">
+      <div class="score-label">Placar mais provável</div>
+      <div class="score-value">3 – 1</div>
+      <div class="score-prob">Probabilidade do placar: ~42%</div>
+    </div>
+    <div class="probs">
+      <div class="prob-row">
+        <span class="prob-label">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win1" style="width:92%"></div></div>
+        <span class="prob-pct">92%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">Empate</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-draw" style="width:5%"></div></div>
+        <span class="prob-pct">5%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">🇨🇩 Congo</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win2" style="width:3%"></div></div>
+        <span class="prob-pct">3%</span>
+      </div>
+    </div>
+    <div class="advance"><span class="advance-badge badge-high">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra avança — 92% de probabilidade</span></div>
+    <div class="stats-row">
+      <div class="stat-item"><span class="stat-val">Bellingham</span>Destaque ING</div>
+      <div class="stat-item"><span class="stat-val">Saka / Foden</span>Apoio ING</div>
+      <div class="stat-item"><span class="stat-val">-1200</span>Odds ING (MO americano)</div>
+    </div>
+  </div>
+
+  <!-- 9. Bélgica vs Senegal -->
+  <div class="card fav-close">
+    <div class="venue">📍 Lumen Field — Seattle, WA &nbsp;|&nbsp; 17h00 (local)</div>
+    <div class="matchup">
+      <div class="team">
+        <div class="flag">🇧🇪</div>
+        <div class="team-name">Bélgica</div>
+        <div class="team-seed">1º Lugar – Grupo L</div>
+      </div>
+      <div class="vs-block"><span class="vs">VS</span></div>
+      <div class="team">
+        <div class="flag">🇸🇳</div>
+        <div class="team-name">Senegal</div>
+        <div class="team-seed">3º Lugar – Grupo I</div>
+      </div>
+    </div>
+    <div class="score-box">
+      <div class="score-label">Placar mais provável</div>
+      <div class="score-value">2 – 1</div>
+      <div class="score-prob">Probabilidade do placar: ~36%</div>
+    </div>
+    <div class="probs">
+      <div class="prob-row">
+        <span class="prob-label">🇧🇪 Bélgica</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win1" style="width:66%"></div></div>
+        <span class="prob-pct">66%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">Empate</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-draw" style="width:16%"></div></div>
+        <span class="prob-pct">16%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">🇸🇳 Senegal</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win2" style="width:18%"></div></div>
+        <span class="prob-pct">18%</span>
+      </div>
+    </div>
+    <div class="advance"><span class="advance-badge badge-close">🇧🇪 Bélgica avança — 66% de probabilidade</span></div>
+    <div class="stats-row">
+      <div class="stat-item"><span class="stat-val">De Bruyne</span>Destaque BEL</div>
+      <div class="stat-item"><span class="stat-val">Sadio Mané</span>Destaque SEN</div>
+      <div class="stat-item"><span class="stat-val">-194</span>Odds BEL (MO americano)</div>
+    </div>
+  </div>
+
+  <!-- 10. EUA vs Bósnia -->
+  <div class="card fav-high">
+    <div class="venue">📍 Levi's Stadium — Santa Clara, CA &nbsp;|&nbsp; 20h00 (local)</div>
+    <div class="matchup">
+      <div class="team">
+        <div class="flag">🇺🇸</div>
+        <div class="team-name">Estados Unidos</div>
+        <div class="team-seed">1º Lugar – Grupo D</div>
+      </div>
+      <div class="vs-block"><span class="vs">VS</span></div>
+      <div class="team">
+        <div class="flag">🇧🇦</div>
+        <div class="team-name">Bósnia-Herz.</div>
+        <div class="team-seed">2º Lugar – Grupo H</div>
+      </div>
+    </div>
+    <div class="score-box">
+      <div class="score-label">Placar mais provável</div>
+      <div class="score-value">2 – 1</div>
+      <div class="score-prob">Probabilidade do placar: ~38%</div>
+    </div>
+    <div class="probs">
+      <div class="prob-row">
+        <span class="prob-label">🇺🇸 EUA</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win1" style="width:89%"></div></div>
+        <span class="prob-pct">89%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">Empate</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-draw" style="width:6%"></div></div>
+        <span class="prob-pct">6%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">🇧🇦 Bósnia</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win2" style="width:5%"></div></div>
+        <span class="prob-pct">5%</span>
+      </div>
+    </div>
+    <div class="advance"><span class="advance-badge badge-high">🇺🇸 EUA avança — 89% de probabilidade</span></div>
+    <div class="stats-row">
+      <div class="stat-item"><span class="stat-val">Pulisic</span>Destaque EUA</div>
+      <div class="stat-item"><span class="stat-val">País Sede</span>Fator Casa</div>
+      <div class="stat-item"><span class="stat-val">-800</span>Odds EUA (MO americano)</div>
+    </div>
+  </div>
+
+</div><!-- end grid jul 1 -->
+
+
+<!-- ═══════════════ JULHO 2 ═══════════════ -->
+<div class="day-section">
+  <div class="day-label">📅 Quinta-feira, 2 de julho de 2026</div>
+</div>
+<div class="grid">
+
+  <!-- 11. Espanha vs Áustria -->
+  <div class="card fav-high">
+    <div class="venue">📍 SoFi Stadium — Inglewood, CA &nbsp;|&nbsp; 15h00 (local)</div>
+    <div class="matchup">
+      <div class="team">
+        <div class="flag">🇪🇸</div>
+        <div class="team-name">Espanha</div>
+        <div class="team-seed">1º Lugar – Grupo J (9 pts)</div>
+      </div>
+      <div class="vs-block"><span class="vs">VS</span></div>
+      <div class="team">
+        <div class="flag">🇦🇹</div>
+        <div class="team-name">Áustria</div>
+        <div class="team-seed">2º Lugar – Grupo J</div>
+      </div>
+    </div>
+    <div class="score-box">
+      <div class="score-label">Placar mais provável</div>
+      <div class="score-value">2 – 0</div>
+      <div class="score-prob">Probabilidade do placar: ~44%</div>
+    </div>
+    <div class="probs">
+      <div class="prob-row">
+        <span class="prob-label">🇪🇸 Espanha</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win1" style="width:92%"></div></div>
+        <span class="prob-pct">92%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">Empate</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-draw" style="width:5%"></div></div>
+        <span class="prob-pct">5%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">🇦🇹 Áustria</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win2" style="width:3%"></div></div>
+        <span class="prob-pct">3%</span>
+      </div>
+    </div>
+    <div class="advance"><span class="advance-badge badge-high">🇪🇸 Espanha avança — 92% de probabilidade</span></div>
+    <div class="stats-row">
+      <div class="stat-item"><span class="stat-val">Rodri (344 passes)</span>Controle campo</div>
+      <div class="stat-item"><span class="stat-val">0 gols sofridos</span>Defesa grupos</div>
+      <div class="stat-item"><span class="stat-val">-1200</span>Odds ESP (MO americano)</div>
+    </div>
+  </div>
+
+  <!-- 12. Portugal vs Croácia -->
+  <div class="card fav-med">
+    <div class="venue">📍 BMO Field — Toronto, Canadá &nbsp;|&nbsp; 18h00 (local)</div>
+    <div class="matchup">
+      <div class="team">
+        <div class="flag">🇵🇹</div>
+        <div class="team-name">Portugal</div>
+        <div class="team-seed">2º Lugar – Grupo B</div>
+      </div>
+      <div class="vs-block"><span class="vs">VS</span></div>
+      <div class="team">
+        <div class="flag">🇭🇷</div>
+        <div class="team-name">Croácia</div>
+        <div class="team-seed">2º Lugar – Grupo C</div>
+      </div>
+    </div>
+    <div class="score-box">
+      <div class="score-label">Placar mais provável</div>
+      <div class="score-value">1 – 0</div>
+      <div class="score-prob">Probabilidade do placar: ~30%</div>
+    </div>
+    <div class="probs">
+      <div class="prob-row">
+        <span class="prob-label">🇵🇹 Portugal</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win1" style="width:70%"></div></div>
+        <span class="prob-pct">70%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">Empate</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-draw" style="width:18%"></div></div>
+        <span class="prob-pct">18%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">🇭🇷 Croácia</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win2" style="width:12%"></div></div>
+        <span class="prob-pct">12%</span>
+      </div>
+    </div>
+    <div class="advance"><span class="advance-badge badge-med">🇵🇹 Portugal avança — 70% de probabilidade</span></div>
+    <div class="stats-row">
+      <div class="stat-item"><span class="stat-val">B. Silva / Ronaldo</span>Destaque POR</div>
+      <div class="stat-item"><span class="stat-val">Modrić</span>Destaque CRO</div>
+      <div class="stat-item"><span class="stat-val">-235</span>Odds POR (MO americano)</div>
+    </div>
+  </div>
+
+  <!-- 13. Suíça vs Argélia -->
+  <div class="card fav-med">
+    <div class="venue">📍 BC Place — Vancouver, Canadá &nbsp;|&nbsp; 21h00 (local)</div>
+    <div class="matchup">
+      <div class="team">
+        <div class="flag">🇨🇭</div>
+        <div class="team-name">Suíça</div>
+        <div class="team-seed">1º Lugar – Grupo H</div>
+      </div>
+      <div class="vs-block"><span class="vs">VS</span></div>
+      <div class="team">
+        <div class="flag">🇩🇿</div>
+        <div class="team-name">Argélia</div>
+        <div class="team-seed">2º Lugar – Grupo J</div>
+      </div>
+    </div>
+    <div class="score-box">
+      <div class="score-label">Placar mais provável</div>
+      <div class="score-value">2 – 1</div>
+      <div class="score-prob">Probabilidade do placar: ~35%</div>
+    </div>
+    <div class="probs">
+      <div class="prob-row">
+        <span class="prob-label">🇨🇭 Suíça</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win1" style="width:70%"></div></div>
+        <span class="prob-pct">70%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">Empate</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-draw" style="width:15%"></div></div>
+        <span class="prob-pct">15%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">🇩🇿 Argélia</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win2" style="width:15%"></div></div>
+        <span class="prob-pct">15%</span>
+      </div>
+    </div>
+    <div class="advance"><span class="advance-badge badge-med">🇨🇭 Suíça avança — 70% de probabilidade</span></div>
+    <div class="stats-row">
+      <div class="stat-item"><span class="stat-val">Shaqiri</span>Destaque SUI</div>
+      <div class="stat-item"><span class="stat-val">Mahrez / Maza</span>Destaque ALG</div>
+      <div class="stat-item"><span class="stat-val">7G sofridos</span>Defesa ALG no grupo</div>
+    </div>
+  </div>
+
+</div><!-- end grid jul 2 -->
+
+
+<!-- ═══════════════ JULHO 3 ═══════════════ -->
+<div class="day-section">
+  <div class="day-label">📅 Sexta-feira, 3 de julho de 2026</div>
+</div>
+<div class="grid">
+
+  <!-- 14. Austrália vs Egito -->
+  <div class="card fav-upset">
+    <div class="venue">📍 AT&T Stadium — Dallas, TX &nbsp;|&nbsp; 15h00 (local)</div>
+    <div class="matchup">
+      <div class="team">
+        <div class="flag">🇦🇺</div>
+        <div class="team-name">Austrália</div>
+        <div class="team-seed">Classificado grupo</div>
+      </div>
+      <div class="vs-block"><span class="vs">VS</span></div>
+      <div class="team">
+        <div class="flag">🇪🇬</div>
+        <div class="team-name">Egito</div>
+        <div class="team-seed">Histórico: 1ª vez no Mata-Mata</div>
+      </div>
+    </div>
+    <div class="score-box">
+      <div class="score-label">Placar mais provável</div>
+      <div class="score-value">0 – 1</div>
+      <div class="score-prob">Probabilidade do placar: ~30% | Virada histórica possível!</div>
+    </div>
+    <div class="probs">
+      <div class="prob-row">
+        <span class="prob-label">🇦🇺 Austrália</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win1" style="width:38%"></div></div>
+        <span class="prob-pct">38%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">Empate</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-draw" style="width:20%"></div></div>
+        <span class="prob-pct">20%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">🇪🇬 Egito</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win2" style="width:42%"></div></div>
+        <span class="prob-pct">42%</span>
+      </div>
+    </div>
+    <div class="advance"><span class="advance-badge badge-upset">⚠️ Egito FAVORITO — 42% | Equilíbrio extremo!</span></div>
+    <div class="stats-row">
+      <div class="stat-item"><span class="stat-val">Lecteur</span>Destaque AUS</div>
+      <div class="stat-item"><span class="stat-val">Egito FAVORITO</span>1ª vez mata-mata!</div>
+      <div class="stat-item"><span class="stat-val">-140</span>Odds EGI (MO americano)</div>
+    </div>
+  </div>
+
+  <!-- 15. Argentina vs Cabo Verde -->
+  <div class="card fav-high">
+    <div class="venue">📍 Hard Rock Stadium — Miami, FL &nbsp;|&nbsp; 18h00 (local)</div>
+    <div class="matchup">
+      <div class="team">
+        <div class="flag">🇦🇷</div>
+        <div class="team-name">Argentina</div>
+        <div class="team-seed">1º Lugar – Grupo J (6 pts)</div>
+      </div>
+      <div class="vs-block"><span class="vs">VS</span></div>
+      <div class="team">
+        <div class="flag">🇨🇻</div>
+        <div class="team-name">Cabo Verde</div>
+        <div class="team-seed">3º Lugar (3 empates)</div>
+      </div>
+    </div>
+    <div class="score-box">
+      <div class="score-label">Placar mais provável</div>
+      <div class="score-value">3 – 0</div>
+      <div class="score-prob">Probabilidade do placar: ~48%</div>
+    </div>
+    <div class="probs">
+      <div class="prob-row">
+        <span class="prob-label">🇦🇷 Argentina</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win1" style="width:95%"></div></div>
+        <span class="prob-pct">95%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">Empate</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-draw" style="width:4%"></div></div>
+        <span class="prob-pct">4%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">🇨🇻 Cabo Verde</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win2" style="width:1%"></div></div>
+        <span class="prob-pct">1%</span>
+      </div>
+    </div>
+    <div class="advance"><span class="advance-badge badge-high">🇦🇷 Argentina avança — 95% de probabilidade</span></div>
+    <div class="stats-row">
+      <div class="stat-item"><span class="stat-val">Messi (6G grupo!)</span>MVP do torneio</div>
+      <div class="stat-item"><span class="stat-val">6G / 0S</span>Gols ARG (grupos)</div>
+      <div class="stat-item"><span class="stat-val">#2 favorita</span>ao título (+390)</div>
+    </div>
+  </div>
+
+  <!-- 16. Colômbia vs Gana -->
+  <div class="card fav-med">
+    <div class="venue">📍 Arrowhead Stadium — Kansas City, MO &nbsp;|&nbsp; 21h30 (local)</div>
+    <div class="matchup">
+      <div class="team">
+        <div class="flag">🇨🇴</div>
+        <div class="team-name">Colômbia</div>
+        <div class="team-seed">1º Lugar – Grupo B</div>
+      </div>
+      <div class="vs-block"><span class="vs">VS</span></div>
+      <div class="team">
+        <div class="flag">🇬🇭</div>
+        <div class="team-name">Gana</div>
+        <div class="team-seed">3º Lugar – Grupo B</div>
+      </div>
+    </div>
+    <div class="score-box">
+      <div class="score-label">Placar mais provável</div>
+      <div class="score-value">2 – 0</div>
+      <div class="score-prob">Probabilidade do placar: ~38%</div>
+    </div>
+    <div class="probs">
+      <div class="prob-row">
+        <span class="prob-label">🇨🇴 Colômbia</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win1" style="width:75%"></div></div>
+        <span class="prob-pct">75%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">Empate</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-draw" style="width:13%"></div></div>
+        <span class="prob-pct">13%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">🇬🇭 Gana</span>
+        <div class="prob-bar-wrap"><div class="prob-bar bar-win2" style="width:12%"></div></div>
+        <span class="prob-pct">12%</span>
+      </div>
+    </div>
+    <div class="advance"><span class="advance-badge badge-med">🇨🇴 Colômbia avança — 75% de probabilidade</span></div>
+    <div class="stats-row">
+      <div class="stat-item"><span class="stat-val">J. David</span>Destaque COL</div>
+      <div class="stat-item"><span class="stat-val">Kudus</span>Destaque GHA</div>
+      <div class="stat-item"><span class="stat-val">-300</span>Odds COL (MO americano)</div>
+    </div>
+  </div>
+
+</div><!-- end grid jul 3 -->
+
+
+<!-- ════════════════ SUMMARY TABLE ════════════════ -->
+<div class="summary-section">
+  <h2>📊 Resumo Completo — Todos os 16 Confrontos</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Data</th>
+        <th>Confronto</th>
+        <th>Favorito</th>
+        <th>Prob. Favorito</th>
+        <th>Placar + Provável</th>
+        <th>Prob. Placar</th>
+        <th>Nível</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td><td>28/jun</td>
+        <td>🇿🇦 África do Sul × 🇨🇦 <strong>Canadá</strong></td>
+        <td class="w">Canadá</td><td class="w">77%</td>
+        <td><strong>0–2</strong></td><td>34%</td>
+        <td style="color:var(--blue)">Moderado</td>
+      </tr>
+      <tr>
+        <td>2</td><td>29/jun</td>
+        <td>🇧🇷 <strong>Brasil</strong> × 🇯🇵 Japão</td>
+        <td class="w">Brasil</td><td class="w">76%</td>
+        <td><strong>2–1</strong></td><td>36%</td>
+        <td style="color:var(--blue)">Moderado</td>
+      </tr>
+      <tr>
+        <td>3</td><td>29/jun</td>
+        <td>🇩🇪 <strong>Alemanha</strong> × 🇵🇾 Paraguai</td>
+        <td class="w">Alemanha</td><td class="w">88%</td>
+        <td><strong>3–1</strong></td><td>40%</td>
+        <td style="color:var(--green)">Alta</td>
+      </tr>
+      <tr>
+        <td>4</td><td>29/jun</td>
+        <td>🇳🇱 <strong>Holanda</strong> × 🇲🇦 Marrocos</td>
+        <td class="w">Holanda</td><td class="w">65%</td>
+        <td><strong>2–1</strong></td><td>33%</td>
+        <td style="color:var(--orange)">Equilibrado</td>
+      </tr>
+      <tr>
+        <td>5</td><td>30/jun</td>
+        <td>🇨🇮 C. do Marfim × 🇳🇴 <strong>Noruega</strong></td>
+        <td class="w">Noruega</td><td class="w">65%</td>
+        <td><strong>1–2</strong></td><td>36%</td>
+        <td style="color:var(--orange)">Equilibrado</td>
+      </tr>
+      <tr>
+        <td>6</td><td>30/jun</td>
+        <td>🇫🇷 <strong>França</strong> × 🇸🇪 Suécia</td>
+        <td class="w">França</td><td class="w">90%</td>
+        <td><strong>3–0</strong></td><td>44%</td>
+        <td style="color:var(--green)">Alta</td>
+      </tr>
+      <tr>
+        <td>7</td><td>30/jun</td>
+        <td>🇲🇽 <strong>México</strong> × 🇪🇨 Equador</td>
+        <td class="w">México</td><td class="w">74%</td>
+        <td><strong>2–0</strong></td><td>40%</td>
+        <td style="color:var(--blue)">Moderado</td>
+      </tr>
+      <tr>
+        <td>8</td><td>01/jul</td>
+        <td>🏴󠁧󠁢󠁥󠁮󠁧󠁿 <strong>Inglaterra</strong> × 🇨🇩 Congo</td>
+        <td class="w">Inglaterra</td><td class="w">92%</td>
+        <td><strong>3–1</strong></td><td>42%</td>
+        <td style="color:var(--green)">Alta</td>
+      </tr>
+      <tr>
+        <td>9</td><td>01/jul</td>
+        <td>🇧🇪 <strong>Bélgica</strong> × 🇸🇳 Senegal</td>
+        <td class="w">Bélgica</td><td class="w">66%</td>
+        <td><strong>2–1</strong></td><td>36%</td>
+        <td style="color:var(--orange)">Equilibrado</td>
+      </tr>
+      <tr>
+        <td>10</td><td>01/jul</td>
+        <td>🇺🇸 <strong>EUA</strong> × 🇧🇦 Bósnia-Herz.</td>
+        <td class="w">EUA</td><td class="w">89%</td>
+        <td><strong>2–1</strong></td><td>38%</td>
+        <td style="color:var(--green)">Alta</td>
+      </tr>
+      <tr>
+        <td>11</td><td>02/jul</td>
+        <td>🇪🇸 <strong>Espanha</strong> × 🇦🇹 Áustria</td>
+        <td class="w">Espanha</td><td class="w">92%</td>
+        <td><strong>2–0</strong></td><td>44%</td>
+        <td style="color:var(--green)">Alta</td>
+      </tr>
+      <tr>
+        <td>12</td><td>02/jul</td>
+        <td>🇵🇹 <strong>Portugal</strong> × 🇭🇷 Croácia</td>
+        <td class="w">Portugal</td><td class="w">70%</td>
+        <td><strong>1–0</strong></td><td>30%</td>
+        <td style="color:var(--blue)">Moderado</td>
+      </tr>
+      <tr>
+        <td>13</td><td>02/jul</td>
+        <td>🇨🇭 <strong>Suíça</strong> × 🇩🇿 Argélia</td>
+        <td class="w">Suíça</td><td class="w">70%</td>
+        <td><strong>2–1</strong></td><td>35%</td>
+        <td style="color:var(--blue)">Moderado</td>
+      </tr>
+      <tr>
+        <td>14</td><td>03/jul</td>
+        <td>🇦🇺 Austrália × 🇪🇬 <strong>Egito</strong></td>
+        <td style="color:var(--red)"><strong>Egito ⚠️</strong></td><td style="color:var(--red)">42%</td>
+        <td><strong>0–1</strong></td><td>30%</td>
+        <td style="color:var(--red)">Incerto!</td>
+      </tr>
+      <tr>
+        <td>15</td><td>03/jul</td>
+        <td>🇦🇷 <strong>Argentina</strong> × 🇨🇻 Cabo Verde</td>
+        <td class="w">Argentina</td><td class="w">95%</td>
+        <td><strong>3–0</strong></td><td>48%</td>
+        <td style="color:var(--green)">Alta</td>
+      </tr>
+      <tr>
+        <td>16</td><td>03/jul</td>
+        <td>🇨🇴 <strong>Colômbia</strong> × 🇬🇭 Gana</td>
+        <td class="w">Colômbia</td><td class="w">75%</td>
+        <td><strong>2–0</strong></td><td>38%</td>
+        <td style="color:var(--blue)">Moderado</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Key Observations -->
+  <div style="margin-top:28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;">
+
+    <div style="background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;padding:16px;">
+      <div style="color:var(--gold);font-weight:700;margin-bottom:8px;font-size:.9rem;">🔥 Grandes Favoritos</div>
+      <div style="font-size:.82rem;color:var(--text-muted);line-height:1.8;">
+        🇦🇷 Argentina — 95% (Messi com 6 gols)<br>
+        🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra — 92%<br>
+        🇪🇸 Espanha — 92% (0 gols sofridos)<br>
+        🇫🇷 França — 90% (10 gols marcados)<br>
+        🇺🇸 EUA — 89%<br>
+        🇩🇪 Alemanha — 88%
+      </div>
+    </div>
+
+    <div style="background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;padding:16px;">
+      <div style="color:var(--orange);font-weight:700;margin-bottom:8px;font-size:.9rem;">⚡ Jogos mais Equilibrados</div>
+      <div style="font-size:.82rem;color:var(--text-muted);line-height:1.8;">
+        🇦🇺 Aus × 🇪🇬 Egi — 42% Egito vs 38% AUS!<br>
+        🇨🇮 CIV × 🇳🇴 NOR — 65% / 22%<br>
+        🇳🇱 HOL × 🇲🇦 MAR — 65% / 17%<br>
+        🇧🇪 BEL × 🇸🇳 SEN — 66% / 18%<br>
+        🇵🇹 POR × 🇭🇷 CRO — 70% / 12%
+      </div>
+    </div>
+
+    <div style="background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;padding:16px;">
+      <div style="color:var(--green);font-weight:700;margin-bottom:8px;font-size:.9rem;">⭐ Destaques Individuais</div>
+      <div style="font-size:.82rem;color:var(--text-muted);line-height:1.8;">
+        🇦🇷 Messi — 6 gols na fase de grupos<br>
+        🇫🇷 Mbappé — 10 gols coletivos FRA<br>
+        🇩🇪 Kane / Müller — 10 gols ALE<br>
+        🇳🇴 Haaland — 1,85 chutes/gol<br>
+        🇪🇸 Rodri — 344 passes acertados<br>
+        🇨🇦 J. David — artilheiro CAN
+      </div>
+    </div>
+
+    <div style="background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;padding:16px;">
+      <div style="color:var(--purple);font-weight:700;margin-bottom:8px;font-size:.9rem;">🏆 Favoritos ao Título</div>
+      <div style="font-size:.82rem;color:var(--text-muted);line-height:1.8;">
+        🇫🇷 França — +360 (favorita)<br>
+        🇦🇷 Argentina — +390<br>
+        🇧🇷 Brasil — forte candidato<br>
+        🇪🇸 Espanha — 15,9% prob. (USP/FGV)<br>
+        🇫🇷 França — 14,8% prob. (USP/FGV)<br>
+        🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra — top 6 candidatos
+      </div>
+    </div>
+
+  </div><!-- end key observations -->
+
+  <!-- Surprise of the group stage -->
+  <div style="margin-top:16px;background:linear-gradient(135deg,#1a0a00,#2d1500);border:1px solid #f97316;border-radius:12px;padding:16px;">
+    <div style="color:var(--orange);font-weight:700;margin-bottom:8px;font-size:.9rem;">⚠️ Grande Surpresa: Equador bateu a Alemanha 2×1 na fase de grupos — mesmo assim a <em>Alemanha</em> avançou com 9 pts e é favorita para passar. Egito chega ao seu 1º mata-mata da história como FAVORITO sobre a Austrália!</div>
+  </div>
+
+</div><!-- end summary section -->
+
+<footer>
+  Painel elaborado com base em estatísticas da fase de grupos Copa do Mundo FIFA 2026 · Dados de odds: DraftKings, FanDuel, Kalshi &amp; Polymarket ·
+  Simulações: USP/FGV (100.000 iterações) · Última atualização: 28/06/2026 ·
+  <em>As probabilidades são estimativas estatísticas e não garantem resultados.</em>
+</footer>
+
+</body>
+</html>
